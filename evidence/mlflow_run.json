@@ -1,0 +1,15 @@
+{
+  "run_id": "e58eec42a99547bc869704d5c94ecad7",
+  "experiment_id": "0",
+  "status": "FINISHED",
+  "metrics": {
+    "accuracy": 0.5595238095238095,
+    "brier": 0.24311416202670086
+  },
+  "params": {
+    "dataset": "data/nvda.csv",
+    "features": "return_1,range_pct,oc_pct,volume_change",
+    "split": "1006"
+  },
+  "artifact_uri": "file:///C:/Users/Welcome/Documents/Codex/2026-12-05/a/student-repo/mlruns/0/e58eec42a99547bc869704d5c94ecad7/artifacts"
+}
