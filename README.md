@@ -22,3 +22,5 @@ Offline development uses `DATA_MODE=offline` and never calls the instructor API.
 ## Slack and monitoring
 
 The class Slack channel is used for operational alert evidence, not for the prediction API itself. Configure the private `SLACK_WEBHOOK_URL` at runtime; never commit the webhook. Prometheus loads `monitoring/alerts.yml`, and Alertmanager uses `monitoring/alertmanager.yml.example` to route data-quality and drift alerts to the project Slack channel.
+
+The Compose stack exposes the API on port 8000, Prometheus on 9090, Alertmanager on 9093, and Grafana on 3000. The CI workflow runs the test suite, trains the model, and validates the Docker image build.
