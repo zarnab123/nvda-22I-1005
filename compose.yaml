@@ -4,6 +4,20 @@ services:
     ports: ["8000:8000"]
     env_file: .env
     volumes: ["model-data:/app/models", "evidence-data:/app/evidence"]
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports: ["9090:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro"]
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    ports: ["9093:9093"]
+    env_file: .env
+    volumes: ["./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    volumes: ["grafana-data:/var/lib/grafana"]
 volumes:
   model-data:
   evidence-data:
+  grafana-data:
