@@ -26,7 +26,7 @@ def load_nvda(path):
     return df
 
 def make_training_frame(df):
-    out = df.copy(); out["return_1"] = out.close.pct_change(); out["range_pct"] = (out.high-out.low)/out.close
+    out = df.copy(); out["return_1"] = out.close.pct_change().fillna(0.0); out["range_pct"] = (out.high-out.low)/out.close
     out["oc_pct"] = (out.close-out.open)/out.open; out["volume_change"] = out.volume.replace(0, pd.NA).pct_change().fillna(0)
     out["target"] = (out.close.shift(-1) > out.close).astype(int)
     return out.iloc[:-1].dropna(subset=FEATURES).reset_index(drop=True)
