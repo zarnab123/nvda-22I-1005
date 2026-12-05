@@ -37,7 +37,16 @@ def train(dataset, model_path):
     model.fit(frame[FEATURES].iloc[:split], frame.target.iloc[:split]); x = frame[FEATURES].iloc[split:]; y = frame.target.iloc[split:]
     p = model.predict_proba(x)[:,1]; metrics = {"accuracy": float(accuracy_score(y, model.predict(x))), "brier": float(brier_score_loss(y,p)), "rows": len(df), "training_cutoff": str(df.date.iloc[split-1].date())}
     path = Path(model_path); path.parent.mkdir(parents=True, exist_ok=True); joblib.dump({"model":model,"features":FEATURES,"metrics":metrics}, path)
-    metrics["model_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest(); return metrics
+    metrics["model_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        import mlflow
+        with mlflow.start_run(run_name="nvda-training"):
+            mlflow.log_params({"dataset": str(dataset), "features": ",".join(FEATURES), "split": split})
+            mlflow.log_metrics({"accuracy": metrics["accuracy"], "brier": metrics["brier"]})
+            mlflow.log_artifact(str(path), artifact_path="model")
+    except ImportError:
+        pass
+    return metrics
 
 def canonical_hash(records):
     raw = json.dumps(sorted(records, key=lambda x:x.get("date","")), sort_keys=True, separators=(",",":"), ensure_ascii=False, allow_nan=False).encode()

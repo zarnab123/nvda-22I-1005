@@ -6,3 +6,4 @@
 - The initial implementation will use CPU-friendly scikit-learn components and persist artifacts with explicit SHA-256 hashes.
 - Offline mode must never call the instructor API. Replay mode requires credentials and polls the instructor contract.
 - Drift uses a fixed relative mean-shift threshold of 0.25 with minimum 20-row reference and 5-row current windows; detected drift requests retraining, while insufficient data produces no alert.
+- Promotion is frozen at Brier score <= 0.26 and no more than 0.01 worse than the incumbent; every candidate is recorded as PROMOTE or REJECT.
