@@ -1,0 +1,9 @@
+services:
+  nvda-api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    volumes: ["model-data:/app/models", "evidence-data:/app/evidence"]
+volumes:
+  model-data:
+  evidence-data:

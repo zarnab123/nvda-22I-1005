@@ -1,0 +1,4 @@
+stages:
+  validate:
+    cmd: python -c "from src.pipeline import load_nvda; print(load_nvda('data/nvda.csv').shape)"
+    deps: [data/nvda.csv, src/pipeline.py]
