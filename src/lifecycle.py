@@ -13,4 +13,4 @@ def quality_gate(candidate: dict, incumbent: dict | None = None, max_brier: floa
 def record_lifecycle(path: str | Path, action: str, outcome: str, details: dict) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with Path(path).open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"action": action, "outcome": outcome, "details": details}) + "\n")
+        handle.write(json.dumps({"action": action, "outcome": outcome, "details": details}, default=str) + "\n")
