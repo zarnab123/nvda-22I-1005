@@ -1,0 +1,4 @@
+outs:
+- md5: 77cc41658cb51c6ffdb73d7eb94f7ceb
+  size: 71736
+  path: nvda_initial.csv
