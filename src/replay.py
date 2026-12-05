@@ -1,6 +1,7 @@
 """Small authenticated replay client; offline mode never imports or calls it."""
 from __future__ import annotations
 import json, os, time
+from datetime import datetime, timezone
 from pathlib import Path
 import requests
 import joblib
@@ -16,6 +17,10 @@ class ReplayAgent:
         self.evidence = Path(os.getenv("EVIDENCE_PATH", "evidence")); self.evidence.mkdir(parents=True, exist_ok=True)
         self.pending = self.evidence / "pending_predictions.json"
         self.model_path = Path(os.getenv("MODEL_PATH", "models/nvda.joblib"))
+
+    def event(self, action, outcome, details=None, event_id=None):
+        record = {"timestamp_utc": datetime.now(timezone.utc).isoformat(), "roll_no": self.roll, "session_id": self.session_id, "event_id": event_id, "action": action, "outcome": outcome, "model_version": None, "details": details or {}}
+        with (self.evidence / "agent_events.jsonl").open("a", encoding="utf-8") as handle: handle.write(json.dumps(record) + "\n")
 
     def get(self, path, **kwargs):
         return requests.get(self.base + path, headers={"Authorization": f"Bearer {self.token}"}, timeout=15, **kwargs)
@@ -35,14 +40,18 @@ class ReplayAgent:
         self.pending.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
 
     def run_once(self):
+        self.event("FETCH", "REQUESTED")
         session = self.get("/v1/session").json()
         if session.get("phase") != "OPEN" or not session.get("event_id"): return "WAITING"
         bars_response = self.get("/v1/bars", params={"limit": int(os.getenv("BARS_LIMIT", "750"))}).json()
-        if bars_response.get("event_id") != session.get("event_id"): return "MISMATCH_RETRY"
+        if bars_response.get("event_id") != session.get("event_id"):
+            self.event("VALIDATE", "MISMATCH", {"expected_event_id": session.get("event_id"), "received_event_id": bars_response.get("event_id")}, session.get("event_id")); return "MISMATCH_RETRY"
         payload = self.build_prediction(session, bars_response["bars"])
+        self.event("PREDICT", payload["status"], {"reason_code": payload["reason_code"]}, session["event_id"])
         self.save_pending(payload)
         response = requests.post(self.base + "/v1/predictions", headers={"Authorization": f"Bearer {self.token}", "Content-Type":"application/json"}, json=payload, timeout=15)
         (self.evidence / "predictions.jsonl").open("a", encoding="utf-8").write(json.dumps({"payload":payload,"http_status":response.status_code,"receipt":response.json()})+"\n")
+        self.event("SUBMIT", "ACCEPTED" if response.status_code in (200,201) else "FAILED", {"http_status": response.status_code}, session["event_id"])
         return response.status_code
 
     def loop(self):
