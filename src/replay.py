@@ -7,6 +7,7 @@ import requests
 import joblib
 import pandas as pd
 from .pipeline import canonical_hash
+from .retrain import retrain_if_drift
 
 class ReplayAgent:
     def __init__(self):
@@ -46,7 +47,10 @@ class ReplayAgent:
         bars_response = self.get("/v1/bars", params={"limit": int(os.getenv("BARS_LIMIT", "750"))}).json()
         if bars_response.get("event_id") != session.get("event_id"):
             self.event("VALIDATE", "MISMATCH", {"expected_event_id": session.get("event_id"), "received_event_id": bars_response.get("event_id")}, session.get("event_id")); return "MISMATCH_RETRY"
-        payload = self.build_prediction(session, bars_response["bars"])
+        bars = bars_response["bars"]; closes = pd.Series([float(b["close"]) for b in bars])
+        if len(closes) >= 25:
+            retrain_if_drift(closes.iloc[:-8], closes.iloc[-8:], evidence_path=self.evidence / "agent_events.jsonl")
+        payload = self.build_prediction(session, bars)
         self.event("PREDICT", payload["status"], {"reason_code": payload["reason_code"]}, session["event_id"])
         self.save_pending(payload)
         response = requests.post(self.base + "/v1/predictions", headers={"Authorization": f"Bearer {self.token}", "Content-Type":"application/json"}, json=payload, timeout=15)
