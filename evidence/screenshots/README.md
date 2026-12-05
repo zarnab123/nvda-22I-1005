@@ -5,3 +5,5 @@
 - `compose-config.png`: successful `docker compose config` output showing the Compose services and monitoring ports.
 
 These screenshots supplement, but do not replace, executable tests, logs, and runtime verification.
+
+- docker-all-services-up.png: local Docker Compose evidence showing API, Prometheus, Grafana, and Alertmanager running.
