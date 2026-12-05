@@ -38,6 +38,8 @@ def train(dataset, model_path):
     p = model.predict_proba(x)[:,1]; metrics = {"accuracy": float(accuracy_score(y, model.predict(x))), "brier": float(brier_score_loss(y,p)), "rows": len(df), "training_cutoff": str(df.date.iloc[split-1].date())}
     path = Path(model_path); path.parent.mkdir(parents=True, exist_ok=True); joblib.dump({"model":model,"features":FEATURES,"metrics":metrics}, path)
     metrics["model_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest = {"model_path": str(path), "model_version": metrics["model_sha256"], "model_sha256": metrics["model_sha256"], "dataset_path": str(dataset), "training_cutoff": metrics["training_cutoff"], "rows": metrics["rows"], "accuracy": metrics["accuracy"], "brier": metrics["brier"]}
+    manifest_path = Path("evidence/model_manifest.json"); manifest_path.parent.mkdir(parents=True, exist_ok=True); manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     try:
         import mlflow
         with mlflow.start_run(run_name="nvda-training"):

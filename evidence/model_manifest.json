@@ -1,7 +1,10 @@
 {
-  "status": "generated during training",
-  "model_path": "models/nvda.joblib",
-  "training_command": "python train.py",
+  "model_path": "models\\nvda.joblib",
+  "model_version": "f3d324b30248491a6a78bfc96d7855136b26a80f9b7fe2ee1d2db2e9b183e329",
+  "model_sha256": "f3d324b30248491a6a78bfc96d7855136b26a80f9b7fe2ee1d2db2e9b183e329",
   "dataset_path": "data/nvda.csv",
-  "notes": "Run training in the CI or Docker environment to populate metrics and model hash."
+  "training_cutoff": "2017-02-06",
+  "rows": 1259,
+  "accuracy": 0.5595238095238095,
+  "brier": 0.24311416202670086
 }
