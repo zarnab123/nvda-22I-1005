@@ -1,4 +1,5 @@
 import os
+import hashlib
 from pathlib import Path
 import joblib
 import pandas as pd
@@ -22,7 +23,7 @@ def health(): return {"status":"ok", "roll_no":ROLL_NO}
 def ready():
     m=model()
     if not m: raise HTTPException(503, "model unavailable")
-    return {"ready":True, "model_version":m["metrics"].get("model_sha256")}
+    return {"ready":True, "model_version":hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()}
 @app.get("/prediction/latest")
 def latest(): return {"status":"NO_PREDICTION"}
 @app.get("/agent/status")
@@ -38,4 +39,4 @@ def predict(payload: dict):
     row=pd.DataFrame(bars).sort_values("date").iloc[-1]; close=float(row.close); open_=float(row.open)
     features=pd.DataFrame([{"return_1":0.0,"range_pct":(float(row.high)-float(row.low))/close,"oc_pct":(close-open_)/open_,"volume_change":0.0}])
     p=float(m["model"].predict_proba(features)[:,1][0]); predictions.labels(status="PREDICTED").inc()
-    prediction_latency.observe(0.001); return {"status":"PREDICTED","direction":"UP" if p>0.5 else "DOWN","probability_up":p,"model_version":m["metrics"].get("model_sha256"),"as_of":str(row.date)}
+    prediction_latency.observe(0.001); return {"status":"PREDICTED","direction":"UP" if p>0.5 else "DOWN","probability_up":p,"model_version":hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest(),"as_of":str(row.date)}
