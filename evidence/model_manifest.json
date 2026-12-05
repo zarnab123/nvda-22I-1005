@@ -1,0 +1,7 @@
+{
+  "status": "generated during training",
+  "model_path": "models/nvda.joblib",
+  "training_command": "python train.py",
+  "dataset_path": "data/nvda.csv",
+  "notes": "Run training in the CI or Docker environment to populate metrics and model hash."
+}

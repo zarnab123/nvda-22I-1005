@@ -1,0 +1,1 @@
+{"id":"P001","timestamp_utc":"2026-12-05T00:00:00Z","tool":"AI coding assistant","task":"dataset normalization","prompt":"Filter the supplied multi-stock CSV to NVDA and validate the required OHLCV schema.","response":"Implemented in src/pipeline.py.","parent_id":null,"decision":"accepted","verification":"tests/test_pipeline.py","evidence_ref":"99354fe"}
