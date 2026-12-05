@@ -21,3 +21,7 @@ git push origin v1.0.0
 ```
 
 The workflow uses the repository-provided `GITHUB_TOKEN`; no registry secret is committed. A continuously running host is required for a one-week deployment. Set `ROLL_NO`, `DATA_MODE`, `MARKET_API_URL`, `MARKET_API_TOKEN`, `SESSION_ID`, `EVIDENCE_PATH`, and `SLACK_WEBHOOK_URL` as host secrets/environment variables.
+
+## Public API on Render
+
+Use `render.yaml` to create a Docker Web Service from the GitHub repository. Render provides an HTTPS URL; verify `<url>/health` and `<url>/docs`. Add replay credentials and the Slack webhook only in Render's Environment settings, never in Git.

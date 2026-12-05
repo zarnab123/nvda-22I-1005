@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: nvda-22i-1005-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ROLL_NO
+        value: 22I-1005
+      - key: DATA_MODE
+        value: offline
+      - key: DATASET_PATH
+        value: /app/data/nvda.csv
+      - key: MODEL_PATH
+        value: /app/models/nvda.joblib
+      - key: EVIDENCE_PATH
+        value: /app/evidence
+      - key: PORT
+        value: 8000
+      - key: MARKET_API_URL
+        sync: false
+      - key: MARKET_API_TOKEN
+        sync: false
+      - key: SESSION_ID
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
