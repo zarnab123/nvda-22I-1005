@@ -3,6 +3,8 @@ from __future__ import annotations
 import json, os, time
 from pathlib import Path
 import requests
+import joblib
+import pandas as pd
 from .pipeline import canonical_hash
 
 class ReplayAgent:
@@ -13,13 +15,21 @@ class ReplayAgent:
         self.session_id = os.environ["SESSION_ID"]
         self.evidence = Path(os.getenv("EVIDENCE_PATH", "evidence")); self.evidence.mkdir(parents=True, exist_ok=True)
         self.pending = self.evidence / "pending_predictions.json"
+        self.model_path = Path(os.getenv("MODEL_PATH", "models/nvda.joblib"))
 
     def get(self, path, **kwargs):
         return requests.get(self.base + path, headers={"Authorization": f"Bearer {self.token}"}, timeout=15, **kwargs)
 
     def build_prediction(self, session, bars, model_version="offline-model"):
         latest = bars[-1]
-        return {"schema_version":"1.0","roll_no":self.roll,"session_id":session["session_id"],"event_id":session["event_id"],"symbol":"NVDA","as_of":session["as_of"],"target_date":session["next_session"],"status":"ABSTAINED","direction":None,"probability_up":None,"model_version":model_version,"model_sha256":None,"trained_through":latest["date"],"data_sha256":canonical_hash(bars),"drift_detected":False,"reason_code":"MODEL_UNAVAILABLE"}
+        status, direction, probability, reason = "ABSTAINED", None, None, "MODEL_UNAVAILABLE"
+        model_sha = None
+        if self.model_path.exists():
+            artifact = joblib.load(self.model_path); model_sha = artifact["metrics"].get("model_sha256", model_version)
+            row = pd.DataFrame([latest]); close = float(row.close.iloc[0]); open_ = float(row.open.iloc[0])
+            features = pd.DataFrame([{"return_1":0.0,"range_pct":(float(row.high.iloc[0])-float(row.low.iloc[0]))/close,"oc_pct":(close-open_)/open_,"volume_change":0.0}])
+            probability = float(artifact["model"].predict_proba(features)[:,1][0]); direction = "UP" if probability > 0.5 else "DOWN"; status, reason = "PREDICTED", "OK"
+        return {"schema_version":"1.0","roll_no":self.roll,"session_id":session["session_id"],"event_id":session["event_id"],"symbol":"NVDA","as_of":session["as_of"],"target_date":session["next_session"],"status":status,"direction":direction,"probability_up":probability,"model_version":model_version,"model_sha256":model_sha,"trained_through":latest["date"],"data_sha256":canonical_hash(bars),"drift_detected":False,"reason_code":reason}
 
     def save_pending(self, payload):
         self.pending.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
