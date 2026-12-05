@@ -18,3 +18,7 @@ uvicorn src.main:app --reload
 ```
 
 Offline development uses `DATA_MODE=offline` and never calls the instructor API. Replay requires `MARKET_API_URL`, `MARKET_API_TOKEN`, and `SESSION_ID` in a private `.env` file.
+
+## Slack and monitoring
+
+The class Slack channel is used for operational alert evidence, not for the prediction API itself. Configure the private `SLACK_WEBHOOK_URL` at runtime; never commit the webhook. Prometheus loads `monitoring/alerts.yml`, and Alertmanager uses `monitoring/alertmanager.yml.example` to route data-quality and drift alerts to the project Slack channel.

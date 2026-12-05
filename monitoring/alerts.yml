@@ -1,0 +1,19 @@
+groups:
+  - name: nvda-operational-alerts
+    rules:
+      - alert: NVDADataValidationFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: NVDA data validation failure
+          description: The NVDA service rejected one or more market-data records.
+      - alert: NVDADriftDetected
+        expr: nvda_drift_detected > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: NVDA model drift detected
+          description: The service detected actionable data or performance drift.
