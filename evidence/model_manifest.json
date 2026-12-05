@@ -1,5 +1,5 @@
 {
-  "model_path": "C:\\Users\\Welcome\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{247f2c1b-b29d-41ee-914b-b59a7d408dd8}\\Temp\\pytest-of-Welcome\\pytest-0\\test_drift_retraining_is_recor0\\candidate.joblib",
+  "model_path": "models\\nvda.joblib",
   "model_version": "f3d324b30248491a6a78bfc96d7855136b26a80f9b7fe2ee1d2db2e9b183e329",
   "model_sha256": "f3d324b30248491a6a78bfc96d7855136b26a80f9b7fe2ee1d2db2e9b183e329",
   "dataset_path": "data/nvda.csv",
