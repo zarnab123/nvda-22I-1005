@@ -1,0 +1,10 @@
+{
+  "title": "NVDA MLOps Operations",
+  "schemaVersion": 38,
+  "panels": [
+    {"type":"stat","title":"Accepted Predictions","targets":[{"expr":"nvda_predictions_total"}]},
+    {"type":"stat","title":"Drift Detected","targets":[{"expr":"nvda_drift_detected"}]},
+    {"type":"timeseries","title":"Validation Failures","targets":[{"expr":"rate(nvda_data_validation_failures_total[5m])"}]},
+    {"type":"timeseries","title":"Prediction Latency","targets":[{"expr":"rate(nvda_prediction_latency_seconds_sum[5m])"}]}
+  ]
+}
