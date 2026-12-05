@@ -7,3 +7,14 @@ This repository implements the NVDA next-session direction prediction service fo
 The supplied multi-stock CSV is filtered to `Name == NVDA` and normalized to the six required fields: `date, open, high, low, close, volume`. The committed development snapshot is `data/nvda.csv`; it contains 1,259 chronological NVDA trading-session rows.
 
 Implementation, tests, Compose deployment, monitoring, DVC/MLflow evidence, and replay configuration are being added incrementally.
+
+## Local commands
+
+```bash
+python -m pip install -r requirements.txt
+python train.py
+pytest -q
+uvicorn src.main:app --reload
+```
+
+Offline development uses `DATA_MODE=offline` and never calls the instructor API. Replay requires `MARKET_API_URL`, `MARKET_API_TOKEN`, and `SESSION_ID` in a private `.env` file.
